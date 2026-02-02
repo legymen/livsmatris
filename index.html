@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <title>Livsmatris – månader som prickar</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #111827;
+      --accent: #38bdf8;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --border: #1f2937;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #1e293b, #020617);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1200px;
+      background: linear-gradient(135deg, rgba(148,163,184,0.1), rgba(15,23,42,0.9));
+      border-radius: 1.5rem;
+      padding: 1.5rem 1.8rem 1.8rem;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.6);
+      border: 1px solid rgba(148,163,184,0.4);
+      backdrop-filter: blur(10px);
+    }
+
+    header {
+      margin-bottom: 1.5rem;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.7rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    header h1 span.icon {
+      font-size: 1.4rem;
+    }
+
+    header p {
+      margin: 0.4rem 0 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .card {
+      background: rgba(15,23,42,0.85);
+      border-radius: 1.2rem;
+      padding: 1rem 1.1rem;
+      border: 1px solid var(--border);
+    }
+
+    .inputs-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.8rem 1.0rem;
+      margin-top: 0.8rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      font-size: 0.85rem;
+    }
+
+    .field label {
+      color: var(--muted);
+    }
+
+    .field input {
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.35rem 0.5rem;
+      color: var(--text);
+      font: inherit;
+      outline: none;
+    }
+
+    .field input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(56,189,248,0.5);
+    }
+
+    .hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 0.2rem;
+    }
+
+    .summary {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      margin-top: 0.4rem;
+      font-size: 0.85rem;
+    }
+
+    .summary strong {
+      color: var(--accent);
+    }
+
+    .warning {
+      margin-top: 0.5rem;
+      padding: 0.4rem 0.5rem;
+      border-radius: 0.5rem;
+      background: rgba(248,113,113,0.08);
+      border: 1px solid rgba(248,113,113,0.3);
+      color: #fecaca;
+      font-size: 0.8rem;
+    }
+
+    button {
+      border: none;
+      cursor: pointer;
+      font: inherit;
+    }
+
+    .primary-btn {
+      margin-top: 0.7rem;
+      width: 100%;
+      padding: 0.55rem 0.7rem;
+      border-radius: 999px;
+      color: #0f172a;
+      background: radial-gradient(circle at top left, #38bdf8, #22c55e);
+      box-shadow: 0 10px 25px rgba(15,23,42,0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      transition: transform 0.1s ease, box-shadow 0.15s ease, filter 0.1s ease;
+    }
+
+    .primary-btn span.icon {
+      font-size: 1.1rem;
+    }
+
+    .primary-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 16px 35px rgba(15,23,42,0.9);
+      filter: brightness(1.03);
+    }
+
+    .primary-btn:active {
+      transform: translateY(0);
+      box-shadow: 0 8px 18px rgba(15,23,42,0.7);
+      filter: brightness(0.98);
+    }
+
+    .small-btn {
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      background: #0b1120;
+      color: var(--text);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .small-btn:hover {
+      background: #020617;
+    }
+
+    .small-btn .icon {
+      font-size: 0.9rem;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem 0.9rem;
+      margin-bottom: 0.6rem;
+      font-size: 0.8rem;
+      align-items: center;
+    }
+
+    .legend-badge {
+      padding: 0.1rem 0.5rem;
+      border-radius: 999px;
+      border: 1px dashed rgba(148,163,184,0.6);
+      color: var(--muted);
+      font-size: 0.75rem;
+      white-space: nowrap;
+    }
+
+    .legend-activities {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 0.9rem;
+      align-items: center;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .legend-color {
+      width: 0.8rem;
+      height: 0.8rem;
+      border-radius: 999px;
+    }
+
+    .grid-wrapper {
+      margin-top: 0.5rem;
+      border-radius: 1rem;
+      background: radial-gradient(circle at top, rgba(15,23,42,0.9), #020617);
+      padding: 0.8rem 0.8rem 0.9rem;
+      border: 1px solid var(--border);
+    }
+
+    .grid-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 0.4rem;
+      gap: 0.4rem;
+    }
+
+    .grid-header span strong {
+      color: var(--text);
+    }
+
+    .months-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(10px, 1fr));
+      gap: 4px;
+      max-height: 540px;
+      overflow: auto;
+      padding: 0.3rem;
+      border-radius: 0.8rem;
+      background: #020617;
+    }
+
+    .month-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      position: relative;
+      box-shadow: 0 0 4px rgba(15,23,42,0.5);
+    }
+
+    .month-dot:hover::before {
+      content: attr(data-tooltip);
+      position: fixed;
+      z-index: 50;
+      padding: 0.25rem 0.4rem;
+      border-radius: 0.4rem;
+      font-size: 0.7rem;
+      background: rgba(15,23,42,0.95);
+      color: var(--text);
+      transform: translate(-50%, -160%);
+      white-space: nowrap;
+      pointer-events: none;
+      border: 1px solid rgba(148,163,184,0.5);
+    }
+
+    .small-note {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 0.4rem;
+      text-align: right;
+    }
+
+    /* Aktivitetslista */
+    .activities-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 0.7rem;
+      margin-bottom: 0.3rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+      gap: 0.5rem;
+    }
+
+    .activities-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      margin-top: 0.2rem;
+    }
+
+    .activity-row {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1.3fr) minmax(0, 0.9fr) auto;
+      gap: 0.4rem;
+      align-items: center;
+      font-size: 0.8rem;
+      background: #020617;
+      padding: 0.3rem 0.4rem;
+      border-radius: 0.5rem;
+      border: 1px solid rgba(15,23,42,0.8);
+    }
+
+    .activity-color-dot {
+      width: 0.9rem;
+      height: 0.9rem;
+      border-radius: 999px;
+      box-shadow: 0 0 4px rgba(15,23,42,0.8);
+    }
+
+    .activity-name,
+    .activity-hours {
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 0.4rem;
+      padding: 0.25rem 0.35rem;
+      color: var(--text);
+      font: inherit;
+      font-size: 0.78rem;
+      outline: none;
+      width: 100%;
+    }
+
+    .activity-name:focus,
+    .activity-hours:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(56,189,248,0.5);
+    }
+
+    .activity-remove-btn {
+      background: transparent;
+      color: #fca5a5;
+      border-radius: 999px;
+      border: none;
+      padding: 0.1rem 0.35rem;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .activity-remove-btn:hover {
+      background: rgba(248,113,113,0.1);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1><span class="icon">●</span> Livsmatris – återstående liv i månader</h1>
+      <p>Fyll i din ålder, förväntad livslängd och vilka aktiviteter som fyller ett genomsnittligt dygn. Varje prick är en månad av ditt återstående liv och visar en aktivitet.</p>
+    </header>
+
+    <div class="layout">
+      <!-- Vänster: input-kort -->
+      <section class="card">
+        <h2 style="font-size:1rem; margin:0 0 0.5rem;">1. Grunddata</h2>
+        <div class="inputs-grid">
+          <div class="field">
+            <label for="age">Din ålder (år)</label>
+            <input id="age" type="number" min="0" max="120" value="20" />
+          </div>
+          <div class="field">
+            <label for="lifeExpectancy">Förväntad livslängd (år)</label>
+            <input id="lifeExpectancy" type="number" min="1" max="120" value="80" />
+          </div>
+        </div>
+        <p class="hint">Vi visar bara återstående månader (från nu tills din förväntade livslängd).</p>
+
+        <h2 style="font-size:1rem; margin:0.7rem 0 0.3rem;">2. Aktiviteter (timmar per dygn)</h2>
+        <p class="hint">Lägg till de aktiviteter du vill. Försök att hamna runt 24 timmar totalt.</p>
+
+        <div class="activities-header">
+          <span>Aktiviteter</span>
+          <button type="button" id="addActivityBtn" class="small-btn">
+            <span class="icon">＋</span> Lägg till aktivitet
+          </button>
+        </div>
+
+        <div id="activitiesList" class="activities-list"></div>
+
+        <div id="timeSummary" class="summary"></div>
+        <div id="warning" class="warning" style="display:none;"></div>
+
+        <button id="generateBtn" class="primary-btn">
+          <span class="icon">▶</span>
+          Rita livsmatris
+        </button>
+      </section>
+
+      <!-- Höger: visualisering -->
+      <section class="card">
+        <div class="legend">
+          <span class="legend-badge">Varje prick = 1 månad (återstående liv)</span>
+          <div id="legendActivities" class="legend-activities"></div>
+        </div>
+
+        <div class="grid-wrapper">
+          <div class="grid-header">
+            <span id="gridInfo">Ingen data ännu.</span>
+            <span id="gridExtra"></span>
+          </div>
+          <div id="monthsGrid" class="months-grid"></div>
+          <div class="small-note">Prickarna är sorterade i block – ett block per aktivitet. Hovra över en prick för detaljer.</div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    // Färgpallet för aktiviteter
+    const baseColors = [
+      "#38bdf8", // blå
+      "#f97316", // orange
+      "#22c55e", // grön
+      "#a855f7", // lila
+      "#eab308", // gul
+      "#f97373", // röd/rosa
+      "#ec4899", // magenta
+      "#10b981", // turkosgrön
+      "#6366f1"  // indigo
+    ];
+    let colorIndex = 0;
+
+    function getNextColor() {
+      if (colorIndex < baseColors.length) {
+        return baseColors[colorIndex++];
+      }
+      // Om vi får slut på fördefinierade färger: generera nya i en färgcirkel
+      const i = colorIndex++;
+      const hue = (i * 47) % 360;
+      return `hsl(${hue}, 75%, 55%)`;
+    }
+
+    function createActivityRow(name = "", hours = "") {
+      const list = document.getElementById("activitiesList");
+      const row = document.createElement("div");
+      row.className = "activity-row";
+
+      const color = getNextColor();
+      row.dataset.color = color;
+
+      row.innerHTML = `
+        <span class="activity-color-dot" style="background:${color};"></span>
+        <input type="text" class="activity-name" placeholder="Namn (t.ex. Sömn)" value="${name}" />
+        <input type="number" class="activity-hours" min="0" max="24" step="0.25" placeholder="h/dygn" value="${hours}" />
+        <button type="button" class="activity-remove-btn" title="Ta bort aktivitet">✕</button>
+      `;
+
+      const hoursInput = row.querySelector(".activity-hours");
+      const removeBtn = row.querySelector(".activity-remove-btn");
+
+      hoursInput.addEventListener("input", updateTimeSummary);
+      removeBtn.addEventListener("click", () => {
+        row.remove();
+        updateTimeSummary();
+      });
+
+      list.appendChild(row);
+    }
+
+    function getActivities() {
+      const rows = document.querySelectorAll(".activity-row");
+      const activities = [];
+
+      rows.forEach(row => {
+        const nameInput = row.querySelector(".activity-name");
+        const hoursInput = row.querySelector(".activity-hours");
+        const name = (nameInput.value || "").trim() || "Aktivitet";
+        const hours = parseFloat(hoursInput.value);
+        const color = row.dataset.color || "#64748b";
+
+        if (!isNaN(hours) && hours > 0) {
+          activities.push({ name, hours, color });
+        }
+      });
+
+      return activities;
+    }
+
+    function updateTimeSummary() {
+      const activities = getActivities();
+      const total = activities.reduce((sum, a) => sum + a.hours, 0);
+
+      const summaryEl = document.getElementById("timeSummary");
+      const warningEl = document.getElementById("warning");
+
+      summaryEl.innerHTML = `
+        <div><strong>Totalt:</strong> ${total.toFixed(2)} h / dygn</div>
+        <div>Återstående tid (t.ex. "övrigt"): ${(24 - total).toFixed(2)} h</div>
+      `;
+
+      const diff = Math.abs(24 - total);
+      if (diff > 0.25) {
+        warningEl.style.display = "block";
+        warningEl.textContent =
+          "Obs: summan av timmar är inte 24. Matrisen ritas ändå, men fördelningen bygger på dina värden.";
+      } else {
+        warningEl.style.display = "none";
+      }
+    }
+
+    // Fördelar ett helt antal månader enligt proportioner (array av values)
+    function distributeMonths(totalMonths, values) {
+      const total = values.reduce((a, b) => a + b, 0);
+      if (total <= 0) {
+        return new Array(values.length).fill(0);
+      }
+
+      const counts = [];
+      const remainders = [];
+      let sumFloor = 0;
+
+      for (let i = 0; i < values.length; i++) {
+        const raw = (totalMonths * values[i]) / total;
+        const floorVal = Math.floor(raw);
+        counts[i] = floorVal;
+        remainders[i] = raw - floorVal;
+        sumFloor += floorVal;
+      }
+
+      let leftover = totalMonths - sumFloor;
+      // fördela kvarvarande månader efter störst rest
+      while (leftover > 0) {
+        let bestIndex = 0;
+        let bestRest = -1;
+        for (let i = 0; i < remainders.length; i++) {
+          if (remainders[i] > bestRest) {
+            bestRest = remainders[i];
+            bestIndex = i;
+          }
+        }
+        counts[bestIndex]++;
+        remainders[bestIndex] = 0;
+        leftover--;
+      }
+
+      return counts;
+    }
+
+    function generateGrid() {
+      const age = Math.max(0, parseFloat(document.getElementById("age").value) || 0);
+      const life = Math.max(1, parseFloat(document.getElementById("lifeExpectancy").value) || 1);
+
+      if (life <= age) {
+        alert("Förväntad livslängd måste vara större än din nuvarande ålder.");
+        return;
+      }
+
+      const activities = getActivities();
+      updateTimeSummary();
+
+      const remainingYears = life - age;
+      const remainingMonths = Math.round(remainingYears * 12);
+
+      const monthsGrid = document.getElementById("monthsGrid");
+      monthsGrid.innerHTML = "";
+
+      const gridInfo = document.getElementById("gridInfo");
+      const gridExtra = document.getElementById("gridExtra");
+      const legendActivities = document.getElementById("legendActivities");
+
+      gridInfo.innerHTML = `
+        <strong>${remainingMonths}</strong> månader återstår
+        (från ${age.toFixed(1)} till ${life.toFixed(1)} års ålder).
+      `;
+
+      legendActivities.innerHTML = "";
+
+      if (activities.length === 0) {
+        gridExtra.textContent = "Inga aktiviteter med timmar angivna – lägg till och ange timmar för att se matrisen.";
+        return;
+      }
+
+      const values = activities.map(a => a.hours);
+      const counts = distributeMonths(remainingMonths, values);
+      const totalDay = values.reduce((a, b) => a + b, 0);
+
+      if (totalDay <= 0) {
+        gridExtra.textContent = "Ingen tidsfördelning angiven – prickar ritas inte.";
+        return;
+      }
+
+      // Text om ungefärlig fördelning
+      const distribText = activities
+        .map((a, i) => `${a.name}: ${counts[i]} mån`)
+        .join(" · ");
+      gridExtra.textContent = `Ungefärlig fördelning i återstående liv: ${distribText}.`;
+
+      // Bygg legend dynamiskt
+      activities.forEach(a => {
+        const item = document.createElement("span");
+        item.className = "legend-item";
+        item.innerHTML = `
+          <span class="legend-color" style="background:${a.color};"></span>${a.name}
+        `;
+        legendActivities.appendChild(item);
+      });
+
+      // Skapa lista med aktivitet per månad i block (ingen blandning)
+      const activitiesPerMonth = [];
+      for (let i = 0; i < counts.length; i++) {
+        for (let k = 0; k < counts[i]; k++) {
+          activitiesPerMonth.push(i); // blockvis: först alla för aktivitet 0, sedan 1, osv.
+        }
+      }
+
+      // Om avrundning gett för få/för många – justera lite
+      while (activitiesPerMonth.length < remainingMonths) {
+        // lägg till den aktivitet som har flest timmar/dygn
+        let maxIndex = 0;
+        let maxVal = -1;
+        for (let i = 0; i < activities.length; i++) {
+          if (activities[i].hours > maxVal) {
+            maxVal = activities[i].hours;
+            maxIndex = i;
+          }
+        }
+        activitiesPerMonth.push(maxIndex);
+      }
+      activitiesPerMonth.length = remainingMonths;
+
+      // Rita prickar, blocksorterade
+      for (let i = 0; i < remainingMonths; i++) {
+        const dot = document.createElement("div");
+        dot.className = "month-dot";
+
+        const activityIndex = activitiesPerMonth[i];
+        const activity = activities[activityIndex];
+
+        if (!activity) {
+          dot.style.background = "var(--border)";
+          dot.setAttribute(
+            "data-tooltip",
+            `Månad ${i + 1} i återstående liv – ingen aktivitet angiven`
+          );
+        } else {
+          dot.style.background = activity.color;
+
+          const yearOffset = Math.floor(i / 12) + 1;
+          const monthInYear = (i % 12) + 1;
+
+          dot.setAttribute(
+            "data-tooltip",
+            `År ${yearOffset} i återstående liv, månad ${monthInYear} – ${activity.name}`
+          );
+        }
+
+        monthsGrid.appendChild(dot);
+      }
+    }
+
+    // Init-knappar och standardaktiviteter
+    document.getElementById("generateBtn").addEventListener("click", generateGrid);
+    document.getElementById("addActivityBtn").addEventListener("click", () => {
+      createActivityRow("", "");
+      updateTimeSummary();
+    });
+
+    // Lägg in några förifyllda rader som exempel (kan ändras/ta bort)
+    createActivityRow("Sömn", 8);
+    createActivityRow("Skola/jobb", 8);
+    createActivityRow("Fritid", 4);
+    createActivityRow("Äta", 2);
+    createActivityRow("Hygien", 1);
+    createActivityRow("Transport", 1);
+
+    // Första summering + matris
+    updateTimeSummary();
+    generateGrid();
+  </script>
+</body>
+</html>
